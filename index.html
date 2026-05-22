@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>【沒點腦子想不到】奇觀調查局：大腦轉彎版</title>
+    <style>
+        :root {
+            --neon-green: #39FF14;
+            --neon-blue: #00F0FF;
+            --neon-pink: #FF007F;
+            --cyber-yellow: #FFD700;
+            --dark-bg: #0A0B10;
+            --card-bg: rgba(20, 22, 30, 0.9);
+        }
+
+        body {
+            background-color: var(--dark-bg);
+            color: #E0E0E0;
+            font-family: 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+            background-image: 
+                linear-gradient(rgba(0, 240, 255, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 240, 255, 0.05) 1px, transparent 1px);
+            background-size: 30px 30px;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 650px;
+            background: var(--card-bg);
+            border: 2px solid var(--neon-blue);
+            box-shadow: 0 0 20px rgba(0, 240, 255, 0.3);
+            border-radius: 15px;
+            padding: 30px;
+            position: relative;
+        }
+
+        /* 標題區域 */
+        header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            color: var(--neon-blue);
+            text-shadow: 0 0 10px var(--neon-blue);
+            margin: 0;
+            font-size: 2rem;
+        }
+
+        .tagline {
+            font-size: 0.8rem;
+            color: var(--neon-pink);
+            letter-spacing: 2px;
+            margin-top: 10px;
+        }
+
+        /* 進度與分數 */
+        .status {
+            display: flex;
+            justify-content: space-between;
+            color: var(--cyber-yellow);
+            font-weight: bold;
+            margin-bottom: 20px;
+            font-family: 'Courier New', monospace;
+        }
+
+        /* 題目區 */
+        .q-box {
+            font-size: 1.3rem;
+            line-height: 1.6;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-left: 5px solid var(--neon-green);
+        }
+
+        /* 選項 */
+        .options {
+            display: grid;
+            gap: 12px;
+        }
+
+        .opt-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid #444;
+            color: #fff;
+            padding: 15px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: left;
+            font-size: 1.1rem;
+            transition: 0.3s;
+        }
+
+        .opt-btn:hover:not(:disabled) {
+            background: rgba(0, 240, 255, 0.1);
+            border-color: var(--neon-blue);
+            transform: translateX(5px);
+        }
+
+        .opt-btn.correct {
+            border-color: var(--neon-green);
+            background: rgba(57, 255, 20, 0.2);
+            box-shadow: 0 0 15px var(--neon-green);
+        }
+
+        .opt-btn.wrong {
+            border-color: var(--neon-pink);
+            background: rgba(255, 0, 127, 0.2);
+        }
+
+        /* 詳解 */
+        .info-panel {
+            display: none;
+            margin-top: 25px;
+            padding: 20px;
+            border: 1px dashed var(--cyber-yellow);
+            border-radius: 8px;
+            background: rgba(255, 215, 0, 0.05);
+            animation: fadeIn 0.5s;
+        }
+
+        .info-title {
+            color: var(--cyber-yellow);
+            font-weight: bold;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .next-btn {
+            display: none;
+            width: 100%;
+            margin-top: 20px;
+            background: var(--neon-blue);
+            color: #000;
+            border: none;
+            padding: 15px;
+            font-weight: bold;
+            font-size: 1.2rem;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        /* 結算介面 */
+        .result-screen {
+            display: none;
+            text-align: center;
+        }
+
+        .score-circle {
+            font-size: 5rem;
+            color: var(--neon-green);
+            margin: 20px 0;
+            text-shadow: 0 0 20px var(--neon-green);
+        }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* RWD */
+        @media (max-width: 600px) {
+            h1 { font-size: 1.5rem; }
+            .q-box { font-size: 1.1rem; }
+            .opt-btn { font-size: 1rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container" id="main-container">
+    <div id="quiz-ui">
+        <header>
+            <h1>【沒點腦子想不到】</h1>
+            <div class="tagline">#奇觀調查局 #大腦維度修正 #核心機密</div>
+        </header>
+
+        <div class="status">
+            <span id="q-count">LOCATING...</span>
+            <span id="score-text">IQ_POINTS: 0</span>
+        </div>
+
+        <div class="q-box" id="q-text">系統加載中...</div>
+
+        <div class="options" id="opt-container"></div>
+
+        <div class="info-panel" id="info-panel">
+            <span class="info-title">▌ 調查局機密報告：</span>
+            <div id="info-text"></div>
+        </div>
+
+        <button class="next-btn" id="next-btn" onclick="goNext()">執行下一階段 >></button>
+    </div>
+
+    <div class="result-screen" id="result-ui">
+        <h1>調查結束</h1>
+        <div class="score-circle" id="final-score">0</div>
+        <div id="comment-text" style="font-size: 1.2rem; margin-bottom: 30px;"></div>
+        <button class="next-btn" style="display:block" onclick="location.reload()">重新初始化系統</button>
+    </div>
+</div>
+
+<script>
+/**
+ * 題庫邏輯：
+ * q: 題目 (出乎意料的敘述)
+ * o: 選項 (第 0 個固定為正確答案，程式會自動洗牌)
+ * e: 詳解 (對應敘述的驚喜解釋)
+ */
+
+const easyQuestions = [
+    { q: "在《Doors》裡，為什麼 Rush 每次進房間都要大吼大叫還把燈弄碎？", o: ["因為他視力不好，只能靠回音和嚇唬你來定位", "因為他很愛乾淨，想把燈泡裡的灰塵震下來", "因為他正在練習成為一名高音歌唱家"], a: 0, e: "Rush 的閃燈與噪音是典型的「感官壓力測試」。在遊戲邏輯中，這就是你的死亡預告，但也給了你躲進櫃子的唯一線索。" },
+    { q: "如果把《Adopt Me!》裡的寵物蛋拿去煎，會發生什麼？", o: ["什麼都不會發生，因為那是虛擬的保險箱", "會變成傳說級的荷包蛋", "你的帳號會被作者凍結"], a: 0, e: "雖然名字叫「蛋」，但它們本質上是「隨機數值箱」。你無法烹飪它們，只能透過「散步」這種魔法儀式讓它們孵化。" },
+    { q: "在《Brookhaven RP》中，最「不科學」的開鎖方式是什麼？", o: ["帶著睡袋穿牆進去", "拿出一張假裝是房東的身分證", "對著大門說「芝麻開門」"], a: 0, e: "這是一個著名的物理碰撞 Bug。在遊戲中，睡袋的生成重力可以把你推過牆壁，讓密碼鎖形同虛設。" },
+    { q: "如果鵜鶘真的喜歡吃鬆餅，牠們張開大嘴一口能吞掉什麼？", o: ["比人高三倍的超巨型鬆餅", "一整輛校車", "三隻路過的鴿子"], a: 0, e: "這是一個關於「空間膨脹」的比喻。鵜鶘的喉囊彈性驚人，雖然現實中不吃鬆餅，但吞下一隻大鳥確實不在話下！" },
+    { q: "在《Blox Fruits》中，為什麼大海是所有強者的「浴缸地獄」？", o: ["因為惡魔果實的代價是變成旱鴨子", "因為海裡有鯊魚會專門偷走果實", "因為海水的鹽分會讓果實融化"], a: 0, e: "這是源自《航海王》的經典設定。獲得超能力的代價是被大海厭棄，這在遊戲裡演變成了「泡水就扣血」的機制。" },
+    { q: "長城為什麼不乾脆蓋成圓形的？", o: ["因為它是用來防禦北方入侵，不是用來關住地牛的", "因為古人覺得圓形比較費磚頭", "因為圓形會讓守衛頭暈"], a: 0, e: "長城是一條「防禦線」。它的目的是阻擋。蓋成長條形才能覆蓋數千公里的邊境，保護後方的農耕文明。" },
+    { q: "如果你想在《Jailbreak》中當一名「優質囚犯」，你最不該碰什麼？", o: ["雷射掃描儀", "監獄裡的免費甜甜圈", "警察的警棍"], a: 0, e: "觸碰雷射會觸發警報，讓你的越獄計畫在三秒內宣告失敗。保持安靜才是王道。" },
+    { q: "為什麼企鵝不跟北極熊玩捉迷藏？", o: ["因為牠們一個住南端，一個住北端，這輩子見不到面", "因為企鵝穿西裝，北極熊不愛跟正式的人玩", "因為北極熊抓人太疼了"], a: 0, e: "這是最經典的地理陷阱。北極熊(北極)與企鵝(南極)是地球最遙遠的距離，牠們只會在動物園或廣告裡相遇。" },
+    { q: "在《Piggy》中，為什麼你拿著扳手卻不去修理門，而是拿去開鎖？", o: ["因為遊戲裡的門鎖結構比較奇特", "因為扳手其實是偽裝成五金工具的鑰匙", "因為主角沒學過水電維修"], a: 0, e: "在恐怖逃生遊戲中，物品的功能往往是「單一任務化」。扳手在這裡不是用來修水管，而是用來觸發特定機關的解鎖腳本。" },
+    { q: "埃及金字塔其實是世界上最大的「保險箱」，裡面關的是？", o: ["法老王的靈魂與來世的財產", "外星人留下的電池", "古代的糧食倉庫"], a: 0, e: "金字塔是巨大的陵墓。法老王認為死後能復活，所以把生前最貴的東西全搬進去，還設計了一堆機關防盜。" },
+    { q: "在《Pet Simulator X》中，如果你看到一個金色的箱子，正常的反應應該是？", o: ["讓你的寵物瘋狂啃它", "坐在上面休息", "對它說謝謝"], a: 0, e: "這款遊戲的核心就是「點擊與摧毀」。金箱子代表著大量的金幣與進度，是提升實力的唯一路徑。" },
+    { q: "為什麼自由女神像總是站著不坐下？", o: ["因為她代表「自由照耀世界」，坐下就照不遠了", "因為底座太窄了，放不下椅子", "因為她是金屬做的，坐下會變形"], a: 0, e: "作為燈塔與象徵，站姿能傳遞堅定與希望的意象。而且，誰會在港口中間蓋一張超大椅子給銅像坐呢？" },
+    { q: "在《Natural Disaster Survival》中，當地圖顯示「火災」，你最不該跑去哪？", o: ["躲在全木造的房子裡", "跳進海裡", "站在空地上"], a: 0, e: "木造建築是火災的最佳燃料。在遊戲裡，這叫「物理火傳導系統」，躲進去等於把自己放進烤箱。" },
+    { q: "為什麼死海裡沒有魚在游泳？", o: ["因為水太鹹了，魚進去會變成「鹹魚」", "因為水溫太高，魚會被煮熟", "因為魚不喜歡曬太陽"], a: 0, e: "死海的鹽度是普通海水的 8.6 倍。這種高壓環境下，細胞會脫水，生物幾乎無法生存，所以才叫「死海」。" },
+    { q: "在《BedWars》裡，為什麼要拼命保護一張「床」？", o: ["因為那是你的「復活點」，沒了床你就真的GG了", "因為那張床是純金做的", "因為主角有午睡強迫症"], a: 0, e: "這是一種戰略核心機制。床代表你的生存權，只要床在，你就能無限復活；床碎了，你就只剩一條命。" },
+    { q: "為什麼日本的富士山看起來像被切了一刀的布丁？", o: ["因為那是標準的錐狀火山噴發形成的", "因為古代巨人想吃掉它", "因為風吹得太整齊了"], a: 0, e: "多次的噴發與岩漿堆積，形成了這種完美的對稱圓錐形，這是火山美學的極致表現。" },
+    { q: "如果你在 Roblox 裡看到有人穿著「全透明」的衣服，這通常意味著？", o: ["這是一個使用了特殊 Alpha 貼圖的 Avatar Bug", "他學會了隱身術", "他忘記穿衣服了"], a: 0, e: "Roblox 的服裝是貼圖。如果創作者將貼圖設為完全透明，系統會優先渲染後方的背景，造成視覺上的消失。" },
+    { q: "「蒙娜麗莎」為什麼沒有眉毛？", o: ["這是一個藝術史上未解的謎題(可能是洗掉了)", "因為當時流行拔掉眉毛", "達文西畫到一半忘記畫了"], a: 0, e: "根據高解析掃描，達文西其實畫了，但可能因為清潔不當或顏料隨時間退化，眉毛才消失了。這讓她的微笑顯得更神秘。" },
+    { q: "為什麼飛機的窗戶都是圓角的，不能是方方的嗎？", o: ["圓角可以平均分配壓力，方角會讓飛機裂開", "圓角看起來比較時尚", "方角會割傷小鳥"], a: 0, e: "在早期航空史上，方形窗戶曾導致金屬疲勞炸裂。圓形能完美分散高空壓力，保護大家的安全。" },
+    { q: "在《MeepCity》中，你的 Meep 寵物最喜歡做什麼？", o: ["跟著你到處晃並變換顏色", "幫你寫作業", "幫你賺取 Robux"], a: 0, e: "Meep 是最忠誠的社交掛件。雖然牠們不會幫你工作，但牠們多變的外型是你在社交區展現個人品味的最佳夥伴。" },
+    { q: "如果地球停止轉動，會發生什麼出乎意料的事？", o: ["你整個人會以時速 1600 公里被甩向東方", "你會感覺身體變輕了", "太陽會變綠色"], a: 0, e: "慣性定律！地殼停了，但你和空氣還在動。那將會是一場橫掃全球的瞬間超音速大風暴。" },
+    { q: "長頸鹿的舌頭為什麼是青紫色的？", o: ["防曬！因為牠們整天在非洲烈日下伸出舌頭捲葉子", "因為牠們喜歡吃藍莓", "因為牠們很害羞"], a: 0, e: "長頸鹿每天要吃幾十公斤葉子，舌頭長時間曝曬在太陽下。深色的黑色素能防止舌頭被曬傷。" },
+    { q: "為什麼在太空裡不能大聲尖叫？", o: ["因為那裡是真空，聲音傳不出去", "因為會吵到外星人睡覺", "因為會浪費氧氣"], a: 0, e: "聲音需要介質（空氣或液體）震動。太空什麼都沒有，你叫得再大聲，隔壁的太空人也聽不到半點聲響。" },
+    { q: "在《Tower of Hell》裡，最讓人崩潰的「意外」是什麼？", o: ["快到頂時有人按了「加速」鍵", "有人在終點跳舞", "你的螢幕突然壞掉"], a: 0, e: "加速鍵（Speed Trail）會改變所有人的跳躍節奏，讓原本穩定的跑酷瞬間變成混亂模式，通常是血壓飆升的開始。" },
+    { q: "為什麼袋鼠不會往後退著走？", o: ["因為牠們的尾巴和長腳結構只適合往前彈跳", "因為後退對牠們來說是恥辱", "因為牠們看不見後方"], a: 0, e: "袋鼠巨大的尾巴是平衡桿，厚實的後腿像彈簧。這套機械構造無法支援倒車，所以牠們只能一直前進。" },
+    { q: "在 Roblox 的《Arsenal》中，為什麼你殺了一個人後槍會變形？", o: ["這是隨機武器模式的機制", "因為槍因為過熱縮水了", "因為那是一把魔法槍"], a: 0, e: "Arsenal（兵工廠）的核心玩法就是每擊殺一個敵人就換下一把隨機武器，考驗玩家對所有裝備的熟悉度。" },
+    { q: "為什麼斑馬是黑白條紋的，而不是純黑色的？", o: ["為了干擾吸血蠅的視覺，讓牠們停不下來", "為了在黑白電視機裡好看", "因為白色顏料用完了"], a: 0, e: "最新研究顯示，這種強烈的對比色條紋會讓蒼蠅和蚊子產生視覺混亂，無法成功降落在斑馬身上吸血。" },
+    { q: "如果你想在《Work at a Pizza Place》裡得到最高的薪水，你該做什麼？", o: ["努力送貨給玩家", "把披薩全吃掉", "把烤箱弄爆炸"], a: 0, e: "送貨員（Delivery）雖然累，但小費最高。這是模擬社會勞動力價值的經典體現。" },
+    { q: "為什麼有些地圖上格陵蘭島看起來跟非洲一樣大？", o: ["那是麥卡托投影法造成的「高緯度膨脹」錯誤", "格陵蘭島正在長大", "非洲其實縮小了"], a: 0, e: "地球是球體，把球攤平時，靠近兩極的地方會被嚴重拉伸。實際上非洲可以裝下 14 個格陵蘭。" },
+    { q: "在《All Star Tower Defense》中，為什麼你要在路上放一堆動漫人物？", o: ["因為牠們是你的防禦塔，要阻止敵人通過", "因為要開簽名會", "因為牠們想看風景"], a: 0, e: "這是典型的塔防機制。每個人物代表不同屬性的攻擊點，戰略佈局才是獲勝關鍵。" },
+    { q: "為什麼海獺睡覺時要「牽手」？", o: ["怕睡著後被海浪沖散，跟同伴分開", "因為牠們在做禮拜", "因為水太冷了"], a: 0, e: "這是海獺的生存智慧！牠們還會用海藻把自己纏起來，確保醒來時還在同樣的地方。" },
+    { q: "在《Livetopia》中，為什麼你可以隨意領養任何車子？", o: ["因為那是模擬烏托邦，所有資源都是共享的", "因為你是那裡的市長", "因為車子都是玩具做的"], a: 0, e: "這類 RP 遊戲主打自由體驗，取消了繁瑣的購買機制，讓玩家能快速進入角色扮演的情境中。" },
+    { q: "為什麼蜜蜂叮人後自己會死掉？", o: ["因為牠的刺連著內臟，拔出來時內臟會受損", "因為牠覺得很內疚", "因為牠完成了人生的使命"], a: 0, e: "蜜蜂的刺有倒鉤。叮入人類厚實的皮膚後無法拔出，強行飛離會拉斷自己的腹部肌肉與內臟。" },
+    { q: "如果要把全世界的人裝進一個城市，需要多大的空間？", o: ["全人類站在一起，只需要一個紐約市的大小", "需要整個亞洲", "需要三個地球"], a: 0, e: "出乎意料吧？如果像開演唱會一樣肩並肩站立，全球 80 億人其實勉強可以塞進紐約市的範圍內。" },
+    { q: "在 Roblox 裡，什麼是「Noob」最明顯的特徵？", o: ["經典的藍色褲子、綠色衣服與黃色皮膚", "全身穿滿名牌", "頭髮是七彩的"], a: 0, e: "Noob（新手）的初始形象已成為一種文化圖騰。現在很多老玩家反而喜歡穿成這樣來代表「返璞歸真」。" }
+];
+
+const hardQuestions = [
+    { q: "Roblox 的兩位創始人當初是為了展示什麼物理引擎才開發這個平台的？", o: ["Interactive Physics (物理教育模擬軟體)", "虛幻引擎 5", "物理引擎 99"], a: 0, e: "David Baszucki 最初做的是物理模擬教育軟體。他發現孩子們喜歡用這個軟體來搞破壞，於是決定做一個 3D 的破壞/建設平台。" },
+    { q: "在 Roblox 裡，如果你想在代碼裡寫「如果分開就毀滅」，你該用什麼語言？", o: ["Luau (基於 Lua 的衍生版)", "Python", "C++"], a: 0, e: "Roblox Studio 專屬的 Luau 語言是目前社群創作的核心。它讓複雜的邏輯變得像寫筆記一樣簡單。" },
+    { q: "歷史上最短的戰爭「英國-桑給巴爾戰爭」，到底有多短？", o: ["約 38 分鐘，一集卡通都沒演完就結束了", "3 天", "2 小時"], a: 0, e: "1896年。英軍軍艦開火後，桑給巴爾王宮瞬間著火，隨後立刻投降。這就是真正的「秒殺」。" },
+    { q: "為什麼在太空中，太空人會變高？", o: ["因為沒有重力擠壓，脊椎椎間盤會自然舒展伸長", "因為外星人會幫忙拉長", "因為太空服有增高墊"], a: 0, e: "在地球上重力會壓迫脊椎。到太空後，壓迫消失，人體會長高 3-5 公分，但回到地球後會縮回來。" },
+    { q: "「維京人」的頭盔上真的有角嗎？", o: ["完全沒有，那是歌劇演員為了好看亂加的", "只有國王有角", "角是裝飾用的武器"], a: 0, e: "考古學家從未發現過有角的維京頭盔。這個誤解來自 19 世紀的歌劇，為了讓維京人看起來更兇猛才設計的。" },
+    { q: "澳洲曾經跟哪種「鳥」開過戰，而且最後還打輸了？", o: ["鴯鶓 (Emu)", "鴕鳥", "麻雀"], a: 0, e: "1932 年「鴯鶓大戰」。軍隊拿著機槍去打毀壞莊稼的鴯鶓，結果鳥跑太快，機槍手完全打不到，最後無功而返。" },
+    { q: "Roblox 裡的虛擬貨幣「Robux」名稱是怎麼來的？", o: ["Robots (機器人) + Bucks (錢)", "Road (道路) + Box (盒子)", "Ro-buy (買)"], a: 0, e: "這是一個簡單粗暴的組合詞，代表了這個平台最初的「機器人方塊」理念與虛擬經濟的結合。" },
+    { q: "為什麼有些地圖上，非洲看起來很小，格陵蘭看起來很大？", o: ["麥卡托投影法為了保持航海方向，犧牲了真實面積", "因為非洲正在分裂", "因為格陵蘭正在融化"], a: 0, e: "在平面地圖上，越靠近兩極的東西會被拉得越大。其實非洲可以塞下三個美國，但地圖上看起來跟格陵蘭差不多。" },
+    { q: "「兵馬俑」在剛出土的時候是什麼顏色的？", o: ["五彩繽紛的彩色", "就是現在看到的泥土色", "純金色的"], a: 0, e: "剛挖出來時是彩繪的！但因為接觸空氣太快，顏料在幾分鐘內就氧化剝落，變成了我們現在看到的灰色。" },
+    { q: "在公海上的船隻，如果發生衝突，該歸誰管？", o: ["船上掛什麼國家的旗幟，就歸那個國家管", "離誰近歸誰管", "誰贏歸誰管"], a: 0, e: "這叫「船旗國管轄權」。即便你在太平洋中心，只要你掛的是台灣旗，就要遵守台灣法律。" },
+    { q: "人類歷史上第一個被封為「程式設計師」的人是誰？", o: ["一位叫做艾達的伯爵夫人 (Ada Lovelace)", "愛迪生", "比爾蓋茲"], a: 0, e: "她在 19 世紀就為巴貝奇的分析機寫出了第一段算式，比電子電腦誕生早了一百多年！" },
+    { q: "如果要在 Roblox 裡把 Robux 換成真美金，這套計畫叫什麼？", o: ["DevEx (Developer Exchange)", "PayOut", "Robux Back"], a: 0, e: "這是 Roblox 的創作者激勵計畫。只要你夠有才華，在遊戲裡賺到的錢是真的可以買飯吃的。" },
+    { q: "為什麼復活節島的摩艾石像看起來只有頭？", o: ["因為身體被埋在土裡，其實它們是有身體的", "因為古人只想刻頭", "因為身體被外星人偷走了"], a: 0, e: "最新的挖掘顯示，這些巨大的頭像下方連接著長長的軀幹與手臂，只是幾百年的塵土把它們埋住了。" },
+    { q: "在馬雅文明的「踢球賽」中，贏家通常會得到什麼獎勵？", o: ["有可能被當作祭品獻給神靈 (那是種榮譽)", "一萬兩黃金", "一塊土地"], a: 0, e: "對於馬雅人來說，被獻祭是神聖的。雖然聽起來很恐怖，但當時的贏家（或隊長）往往被視為與神溝通的最佳人選。" },
+    { q: "為什麼死囚在執行死刑前，監獄還要幫他消毒手臂？", o: ["因為法律規定醫療流程必須嚴格遵守衛生安全", "怕他感冒", "怕針頭生鏽"], a: 0, e: "這是一個冷幽默般的法律事實：即便生命即將結束，所有的醫療與處置程序仍須符合行政規範，包括消毒。" }
+];
+
+// --- 核心邏輯控制 ---
+let testSet = [];
+let currentIdx = 0;
+let score = 0;
+
+function shuffle(array) {
+    for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+    }
+    return array;
+}
+
+function initGame() {
+    score = 0;
+    currentIdx = 0;
+    document.getElementById('result-ui').style.display = 'none';
+    document.getElementById('quiz-ui').style.display = 'block';
+    
+    // 抽 10 易 + 5 難
+    const sEasy = shuffle([...easyQuestions]).slice(0, 10);
+    const sHard = shuffle([...hardQuestions]).slice(0, 5);
+    testSet = [...sEasy, ...sHard];
+    
+    render();
+}
+
+function render() {
+    const q = testSet[currentIdx];
+    document.getElementById('q-count').innerText = `DATA_CHUNK: ${currentIdx + 1} / 15`;
+    document.getElementById('score-text').innerText = `IQ_POINTS: ${score}`;
+    document.getElementById('q-text').innerText = q.q;
+    
+    const container = document.getElementById('opt-container');
+    container.innerHTML = '';
+    document.getElementById('info-panel').style.display = 'none';
+    document.getElementById('next-btn').style.display = 'none';
+
+    // 選項洗牌
+    let indices = [0, 1, 2];
+    shuffle(indices);
+
+    indices.forEach(idx => {
+        const btn = document.createElement('button');
+        btn.className = 'opt-btn';
+        btn.innerText = q.o[idx];
+        btn.onclick = () => checkAnswer(idx, btn);
+        btn.dataset.origin = idx;
+        container.appendChild(btn);
+    });
+}
+
+function checkAnswer(chosenIdx, btn) {
+    const q = testSet[currentIdx];
+    const allBtns = document.querySelectorAll('.opt-btn');
+    
+    // 凍結
+    allBtns.forEach(b => b.disabled = true);
+
+    if (chosenIdx === 0) {
+        btn.classList.add('correct');
+        score += 10;
+    } else {
+        btn.classList.add('wrong');
+        allBtns.forEach(b => {
+            if (parseInt(b.dataset.origin) === 0) b.classList.add('correct');
+        });
+    }
+
+    document.getElementById('info-text').innerText = q.e;
+    document.getElementById('info-panel').style.display = 'block';
+    document.getElementById('next-btn').style.display = 'block';
+    
+    if (currentIdx === 14) document.getElementById('next-btn').innerText = "結案並分析智商";
+}
+
+function goNext() {
+    currentIdx++;
+    if (currentIdx < 15) {
+        render();
+    } else {
+        showFinal();
+    }
+}
+
+function showFinal() {
+    document.getElementById('quiz-ui').style.display = 'none';
+    const ui = document.getElementById('result-ui');
+    ui.style.display = 'block';
+    document.getElementById('final-score').innerText = score;
+
+    let comment = "";
+    if (score >= 130) comment = "完美破案！你的大腦已經超越了人類極限，這絕對是 150 以上的表現！";
+    else if (score >= 90) comment = "表現出色！你掌握了大部分的奇觀知識，你的腦回路相當清醒。";
+    else comment = "線索有點混亂...你可能需要重新初始化你的知識庫，再來一次吧！";
+    
+    document.getElementById('comment-text').innerText = comment;
+}
+
+window.onload = initGame;
+</script>
+</body>
+</html>
